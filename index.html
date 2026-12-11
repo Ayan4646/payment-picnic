@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15352f">
 <title>Family Picnic 2026</title>
 <style>
 *{box-sizing:border-box}
@@ -21,14 +22,12 @@ input{width:100%;padding:13px;border:1px solid #ccd9d2;border-radius:9px;font-si
 .counter span{font-size:23px;font-weight:bold}
 .total{background:#15352f;color:white;padding:17px;border-radius:12px;margin:20px 0}
 .total strong{font-size:30px}
-button.action,.action{display:block;width:100%;padding:15px;border:0;border-radius:10px;font-size:16px;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px}
+.action{display:block;width:100%;padding:16px;border:0;border-radius:10px;font-size:16px;font-weight:bold;text-align:center;cursor:pointer;margin-top:12px}
 .primary{background:#f0b323;color:#241b00}
-.secondary{background:#e7efeb;color:#15352f}
 .whatsapp{background:#168c4b;color:white}
 .note{background:#fff6db;padding:13px;border-radius:9px;font-size:14px;line-height:1.5;margin-top:16px}
 .muted{color:#66766e;font-size:13px;line-height:1.5}
 .error{color:#b3261e;font-size:13px}
-.hidden{display:none}
 hr{border:0;border-top:1px solid #e1e9e4;margin:24px 0}
 footer{text-align:center;padding:10px 20px 30px;color:#66766e;font-size:13px}
 </style>
@@ -67,22 +66,20 @@ inputmode="numeric" placeholder="10-digit mobile number">
 
 <hr>
 
-<h2>2. Payment</h2>
+<h2>2. Choose your payment app</h2>
 <p class="muted">
-Pay using PhonePe or any UPI app. The amount will not be prefilled.
+Tap the button below. Your UPI ID will be copied and your phone will show the available UPI apps.
 </p>
 
-<button class="action primary" onclick="payNow()">
-PAY NOW WITH UPI
+<button class="action primary" id="payButton" onclick="choosePaymentApp()">
+COPY UPI ID & CHOOSE PAYMENT APP
 </button>
 
-<button class="action secondary" onclick="manualPay()">
-PAY MANUALLY WITH PHONEPE
-</button>
+<p id="copyStatus" class="muted" aria-live="polite"></p>
 
 <div class="note">
-<b>If the first payment fails:</b><br>
-Use the manual option. It copies the organiser's UPI ID and opens PhonePe. Search or paste the copied UPI ID, enter your amount, verify the receiver and pay.
+<b>After choosing an app:</b><br>
+Check the receiver's name. If the payment screen does not work, go to the app's manual UPI payment option and paste the copied UPI ID. Enter your amount yourself and verify the details before paying.
 </div>
 
 <p class="muted" style="text-align:center">
@@ -104,7 +101,7 @@ SEND CONFIRMATION ON WHATSAPP
 
 <p class="error" id="error"></p>
 <p class="muted">
-Your payment is confirmed only after the organiser verifies the money received.
+Payment is confirmed only after the organiser verifies the amount received.
 </p>
 
 </div>
@@ -118,6 +115,8 @@ Organisers:<br>
 </footer>
 
 <script>
+"use strict";
+
 const UPI_ID = "BHARATPE2P0M0K6D3A98053@unitype";
 const PAYEE = "Suman Singha Mahapatra";
 const WHATSAPP = "919064628683";
@@ -129,13 +128,16 @@ document.getElementById("upiDisplay").textContent = UPI_ID;
 function renderNames(){
   const box = document.getElementById("names");
   box.innerHTML = "";
+
   for(let i=0;i<count;i++){
     const label = document.createElement("label");
     label.textContent = "Full name of person " + (i+1);
+
     const input = document.createElement("input");
     input.type = "text";
     input.id = "name" + i;
     input.placeholder = "Enter full name";
+
     box.appendChild(label);
     box.appendChild(input);
   }
@@ -144,62 +146,93 @@ function renderNames(){
 function changeHeads(amount){
   count = Math.max(1,Math.min(20,count+amount));
   document.getElementById("heads").textContent = count;
-  document.getElementById("total").textContent = "₹" + (count*RATE);
+  document.getElementById("total").textContent =
+    "₹" + (count*RATE);
   renderNames();
 }
 
 function getNames(){
   const result=[];
+
   for(let i=0;i<count;i++){
     const name=document.getElementById("name"+i).value.trim();
     if(name.length<2) return null;
     result.push(name);
   }
+
   return result;
 }
 
 function detailsValid(){
   const names=getNames();
   const mobile=document.getElementById("mobile").value.trim();
+
   if(!names){
     alert("Please enter the full name of every person.");
     return false;
   }
+
   if(!/^[6-9][0-9]{9}$/.test(mobile)){
     alert("Please enter a valid 10-digit mobile number.");
     return false;
   }
+
   return true;
 }
 
-// No am parameter: payer enters amount in the UPI app.
-function payNow(){
+async function choosePaymentApp(){
   if(!detailsValid()) return;
 
-  const params = new URLSearchParams({
-    pa: UPI_ID,
-    pn: PAYEE,
-    cu: "INR",
-    tn: "Family Picnic 2026"
-  });
+  const button=document.getElementById("payButton");
+  const status=document.getElementById("copyStatus");
 
-  window.location.href = "upi://pay?" + params.toString();
-}
+  button.disabled=true;
+  status.textContent="Copying UPI ID...";
 
-// Fallback: copy UPI ID and open PhonePe.
-// The user may need to paste/search the ID in PhonePe.
-async function manualPay(){
-  if(!detailsValid()) return;
+  let copied=false;
 
   try{
-    await navigator.clipboard.writeText(UPI_ID);
-    alert("UPI ID copied! In PhonePe, paste/search this ID and continue.");
-  }catch(e){
-    prompt("Copy this UPI ID:",UPI_ID);
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(UPI_ID);
+      copied=true;
+    }
+  }catch(error){
+    copied=false;
   }
 
-  window.location.href =
-    "intent://#Intent;scheme=phonepe;package=com.phonepe.app;end";
+  if(!copied){
+    const copyBox=document.createElement("textarea");
+    copyBox.value=UPI_ID;
+    copyBox.style.position="fixed";
+    copyBox.style.opacity="0";
+    document.body.appendChild(copyBox);
+    copyBox.select();
+
+    try{
+      copied=document.execCommand("copy");
+    }catch(error){
+      copied=false;
+    }
+
+    copyBox.remove();
+  }
+
+  status.textContent = copied
+    ? "UPI ID copied! Choose your payment app."
+    : "If copying failed, you can copy the UPI ID shown below.";
+
+  // No amount is included in this UPI request.
+  const params=new URLSearchParams({
+    pa:UPI_ID,
+    pn:PAYEE,
+    cu:"INR",
+    tn:"Family Picnic 2026"
+  });
+
+  // Android displays the available apps that support UPI links.
+  window.location.href="upi://pay?"+params.toString();
+
+  setTimeout(()=>{button.disabled=false;},2000);
 }
 
 function sendConfirmation(){
@@ -214,6 +247,7 @@ function sendConfirmation(){
     error.textContent="Please complete the names and valid mobile number first.";
     return;
   }
+
   if(!/^[0-9]{12}$/.test(utr)){
     error.textContent="Please enter the 12-digit UPI reference number.";
     return;
