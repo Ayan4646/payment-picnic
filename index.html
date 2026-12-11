@@ -70,7 +70,7 @@
     h2 { margin: 0 0 4px; font-family: var(--display); font-size: 22px; line-height: 1.2; }
     .hint { margin: 0 0 18px; color: var(--ink-soft); font-size: 14.5px; }
     label { display: block; font-weight: 500; font-size: 14.5px; margin: 0 0 6px; }
-    input[type="text"], input[type="tel"], input[type="number"] {
+    input[type="text"], input[type="tel"] {
       width: 100%;
       font: inherit;
       font-size: 16px;
@@ -118,17 +118,11 @@
     }
     .names { display: grid; gap: 12px; margin-top: 6px; }
 
-    .rate-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .rate-input-wrap {
+    .amount-input-wrap {
       position: relative;
-      width: 160px;
+      max-width: 220px;
     }
-    .rate-input-wrap span {
+    .amount-input-wrap span {
       position: absolute;
       left: 14px;
       top: 50%;
@@ -137,22 +131,10 @@
       color: var(--ink-soft);
       pointer-events: none;
     }
-    .rate-input-wrap input {
+    .amount-input-wrap input {
       padding-left: 42px;
       font-weight: 700;
     }
-    .quick-btn {
-      border: 1.5px solid var(--line);
-      background: #f6faf8;
-      color: var(--ink);
-      font: inherit;
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 10px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .quick-btn:hover { background: #e8f0ed; }
 
     .stub {
       display: flex;
@@ -252,11 +234,10 @@
     <div class="hero-inner">
       <p class="kicker">Family picnic 2026</p>
       <h1>Pay your share for the picnic</h1>
-      <p class="sub">Choose how many people are coming, enter the contribution per head, add their names, and pay by UPI.</p>
+      <p class="sub">Choose how many people are coming, add their names, and pay by UPI.</p>
       <div class="facts">
         <div><span>Date</span>28 December 2026</div>
         <div><span>Place</span>Susunia, Bankura</div>
-        <div><span>Suggested Contribution</span>Rs. 399 per head</div>
       </div>
     </div>
   </header>
@@ -264,7 +245,7 @@
   <main class="wrap">
     <div class="ticket">
       <section class="section" id="s1" aria-labelledby="h1a">
-        <h2 id="h1a">1. Who is coming &amp; contribution</h2>
+        <h2 id="h1a">1. Who is coming?</h2>
         <p class="hint">Include everyone you are paying for, yourself too.</p>
 
         <div class="field">
@@ -274,19 +255,6 @@
             <output id="headsOut" aria-live="polite">1</output>
             <button type="button" id="plus" aria-label="One more">+</button>
           </div>
-        </div>
-
-        <div class="field">
-          <label for="rate">Contribution per head (Rs.)</label>
-          <div class="rate-box">
-            <div class="rate-input-wrap">
-              <span>Rs.</span>
-              <input id="rate" type="text" inputmode="numeric" maxlength="5" value="399" placeholder="399">
-            </div>
-            <button type="button" class="quick-btn" id="resetRateBtn">Set to Rs. 399</button>
-          </div>
-          <p class="small-note">Enter the amount per person (default is Rs. 399).</p>
-          <p class="err" id="rateErr" role="alert"></p>
         </div>
 
         <div class="field">
@@ -302,32 +270,48 @@
           <p class="err" id="phoneErr" role="alert"></p>
         </div>
 
+        <div class="field">
+          <label for="perHead">Amount per head (optional — or enter in your UPI app)</label>
+          <div class="amount-input-wrap">
+            <span>Rs.</span>
+            <input id="perHead" type="text" inputmode="numeric" maxlength="6" placeholder="Enter amount" autocomplete="off">
+          </div>
+          <p class="small-note">Leave blank to type the amount directly inside your UPI app when paying.</p>
+          <p class="err" id="perHeadErr" role="alert"></p>
+        </div>
+
         <div class="stub" aria-live="polite">
           <div>
             <small>Amount to pay</small>
-            <div class="sum" id="total">Rs. 399</div>
+            <div class="sum" id="total">Enter in app</div>
           </div>
-          <div class="calc" id="calc">Rs. 399 × 1 head</div>
+          <div class="calc" id="calc">1 head</div>
         </div>
       </section>
 
       <section class="section" id="s2" aria-labelledby="h2a">
         <h2 id="h2a">2. Pay by UPI</h2>
-        <p class="hint">First fill in the amount, names, and mobile number. Then tap below to open your UPI app.</p>
+        <p class="hint">First fill in the names and mobile number. Then tap below to open your UPI app.</p>
 
         <a class="btn primary" id="payAnyBtn" href="#" aria-disabled="true">Fill in your details first</a>
 
         <p class="upi">Paying to <b id="payee"></b></p>
-        <p class="small-note">Check the payee name and amount in your UPI app before approving the payment.</p>
+        <p class="small-note">If you left the amount blank, enter the amount inside your UPI app and check the payee name before approving.</p>
 
         <div class="note">
-          Pay only the exact amount shown. After paying, find the UPI reference number (UTR / transaction ID) in your payment app. This page does not itself verify whether money has reached the organiser's account.
+          After paying, find the 12-digit UPI reference number (UTR / transaction ID) in your payment app. This page does not itself verify whether money has reached the organiser's account.
         </div>
       </section>
 
       <section class="section" id="s3" aria-labelledby="h3a">
         <h2 id="h3a">3. Share your payment confirmation</h2>
-        <p class="hint">After completing the payment, enter the 12-digit UPI reference number and send the details to the organisers on WhatsApp.</p>
+        <p class="hint">After completing the payment, enter the amount paid and the 12-digit UPI reference number, then send the details on WhatsApp.</p>
+
+        <div class="field">
+          <label for="paidTotal">Total amount paid (Rs.)</label>
+          <input id="paidTotal" type="text" inputmode="numeric" maxlength="7" placeholder="Enter total paid" autocomplete="off">
+          <p class="err" id="paidTotalErr" role="alert"></p>
+        </div>
 
         <div class="field">
           <label for="ref">UPI reference number</label>
@@ -365,7 +349,6 @@
     const CONFIG = {
       UPI_ID: "BHARATPE2P0M0K6D3A98053@unitype",
       PAYEE_NAME: "Suman Singha Mahapatra",
-      DEFAULT_PRICE: 399,
       WHATSAPP_NUMBER: "919064628683",
       MAX_HEADS: 20
     };
@@ -373,14 +356,18 @@
     const $ = (id) => document.getElementById(id);
     let heads = 1;
     const nameValues = [];
+    let paidManuallyEdited = false;
 
-    function pricePerHead() {
-      const val = parseInt($("rate").value.trim(), 10);
-      return Number.isFinite(val) && val > 0 ? val : 0;
+    function parsedPerHead() {
+      const raw = $("perHead").value.trim();
+      if (!raw) return null;
+      const val = parseInt(raw, 10);
+      return Number.isFinite(val) && val > 0 ? val : null;
     }
 
-    function amount() {
-      return heads * pricePerHead();
+    function computedAmount() {
+      const rate = parsedPerHead();
+      return rate !== null ? heads * rate : null;
     }
 
     function renderNames() {
@@ -412,10 +399,6 @@
       );
     }
 
-    function rateValid() {
-      return pricePerHead() >= 1;
-    }
-
     function namesValid() {
       return currentNames().every((name) => name.length >= 2);
     }
@@ -428,14 +411,31 @@
       return /^\d{12}$/.test($("ref").value.trim());
     }
 
+    function paidTotalValid() {
+      const val = parseInt($("paidTotal").value.trim(), 10);
+      return Number.isFinite(val) && val > 0;
+    }
+
+    function syncPaidTotalFromCalc() {
+      const amt = computedAmount();
+      if (amt !== null && !paidManuallyEdited) {
+        $("paidTotal").value = String(amt);
+        $("paidTotal").classList.remove("bad");
+        $("paidTotalErr").textContent = "";
+      }
+    }
+
     function upiQuery() {
+      const amt = computedAmount();
       const params = {
         pa: CONFIG.UPI_ID,
         pn: CONFIG.PAYEE_NAME,
-        am: amount().toFixed(2),
         cu: "INR",
         tn: "Family Picnic 2026 Payment"
       };
+      if (amt !== null) {
+        params.am = amt.toFixed(2);
+      }
 
       return Object.entries(params)
         .map(([key, value]) => encodeURIComponent(key) + "=" + encodeURIComponent(value))
@@ -447,34 +447,47 @@
     }
 
     function refresh() {
-      const rate = pricePerHead();
-      const total = amount();
+      const rate = parsedPerHead();
+      const amt = computedAmount();
+      const headLabel = heads + (heads > 1 ? " heads" : " head");
 
       $("headsOut").textContent = String(heads);
-      $("total").textContent = "Rs. " + total;
-      $("calc").textContent = "Rs. " + rate + " × " +
-        heads + (heads > 1 ? " heads" : " head");
+
+      if (amt !== null) {
+        $("total").textContent = "Rs. " + amt;
+        $("calc").textContent = "Rs. " + rate + " × " + headLabel;
+      } else {
+        $("total").textContent = "Enter in app";
+        $("calc").textContent = headLabel;
+      }
 
       $("minus").disabled = heads <= 1;
       $("plus").disabled = heads >= CONFIG.MAX_HEADS;
 
-      const ready = rateValid() && namesValid() && phoneValid();
-      const genericButton = $("payAnyBtn");
+      const ready = namesValid() && phoneValid();
+      const payButton = $("payAnyBtn");
 
       $("s2").classList.toggle("locked", !ready);
       $("s3").classList.toggle("locked", !ready);
 
-      genericButton.setAttribute("aria-disabled", ready ? "false" : "true");
-      genericButton.textContent = ready
-        ? "Pay Rs. " + total + " with any UPI app"
-        : "Fill in your details first";
-      genericButton.href = ready ? genericUpiLink() : "#";
+      payButton.setAttribute("aria-disabled", ready ? "false" : "true");
+
+      if (!ready) {
+        payButton.textContent = "Fill in your details first";
+      } else if (amt !== null) {
+        payButton.textContent = "Pay Rs. " + amt + " with UPI app";
+      } else {
+        payButton.textContent = "Open UPI app & enter amount";
+      }
+
+      payButton.href = ready ? genericUpiLink() : "#";
     }
 
     $("minus").addEventListener("click", () => {
       if (heads > 1) {
         heads--;
         renderNames();
+        syncPaidTotalFromCalc();
         refresh();
       }
     });
@@ -483,22 +496,25 @@
       if (heads < CONFIG.MAX_HEADS) {
         heads++;
         renderNames();
+        syncPaidTotalFromCalc();
         refresh();
       }
     });
 
-    $("rate").addEventListener("input", (event) => {
-      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 5);
+    $("perHead").addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 6);
       event.target.classList.remove("bad");
-      $("rateErr").textContent = "";
+      $("perHeadErr").textContent = "";
+      paidManuallyEdited = false;
+      syncPaidTotalFromCalc();
       refresh();
     });
 
-    $("resetRateBtn").addEventListener("click", () => {
-      $("rate").value = String(CONFIG.DEFAULT_PRICE);
-      $("rate").classList.remove("bad");
-      $("rateErr").textContent = "";
-      refresh();
+    $("paidTotal").addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 7);
+      event.target.classList.remove("bad");
+      $("paidTotalErr").textContent = "";
+      paidManuallyEdited = true;
     });
 
     $("phone").addEventListener("input", (event) => {
@@ -523,19 +539,13 @@
     });
 
     $("submitBtn").addEventListener("click", () => {
-      $("rateErr").textContent = "";
       $("namesErr").textContent = "";
       $("phoneErr").textContent = "";
+      $("paidTotalErr").textContent = "";
       $("refErr").textContent = "";
       $("submitErr").textContent = "";
 
       let valid = true;
-
-      if (!rateValid()) {
-        $("rateErr").textContent = "Enter a valid contribution amount (at least Rs. 1).";
-        $("rate").classList.add("bad");
-        valid = false;
-      }
 
       if (!namesValid()) {
         $("namesErr").textContent =
@@ -552,6 +562,12 @@
         valid = false;
       }
 
+      if (!paidTotalValid()) {
+        $("paidTotalErr").textContent = "Enter the total amount you paid in Rs.";
+        $("paidTotal").classList.add("bad");
+        valid = false;
+      }
+
       if (!refValid()) {
         $("refErr").textContent =
           "Enter the 12-digit UPI reference number from your payment app.";
@@ -564,15 +580,13 @@
       const names = currentNames();
       const phone = $("phone").value.trim();
       const reference = $("ref").value.trim();
-      const rate = pricePerHead();
-      const total = amount();
+      const total = parseInt($("paidTotal").value.trim(), 10);
 
       const whatsappText =
         "*Family Picnic 2026 – Payment confirmation*\n" +
         "Names: " + names.join(", ") + "\n" +
         "Number of people: " + heads + "\n" +
-        "Per head: Rs. " + rate + "\n" +
-        "Total amount: Rs. " + total + "\n" +
+        "Amount paid: Rs. " + total + "\n" +
         "UPI reference: " + reference + "\n" +
         "Payer mobile: " + phone + "\n" +
         "Picnic date: 28 December 2026\n" +
@@ -588,8 +602,7 @@
       [
         ["Names", names.join(", ")],
         ["Number of people", String(heads)],
-        ["Contribution per head", "Rs. " + rate],
-        ["Total amount", "Rs. " + total],
+        ["Amount paid", "Rs. " + total],
         ["UPI reference", reference],
         ["Mobile number", phone]
       ].forEach(([label, value]) => {
@@ -621,4 +634,3 @@
   </script>
 </body>
 </html>
-```[cite: 2]
