@@ -29,7 +29,7 @@ input:focus{outline:2px solid #f0b323;border-color:transparent}
 #qrcode{min-height:220px;display:flex;align-items:center;justify-content:center}
 #qrcode img,#qrcode canvas{max-width:100%;height:auto}
 .qr-amount{text-align:center;font-size:26px;font-weight:bold;margin:8px 0}
-.btn{display:block;width:100%;padding:15px;border:0;border-radius:11px;font-size:16px;font-weight:bold;text-align:center;cursor:pointer;margin-top:12px;text-decoration:none}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:11px;font-size:16px;font-weight:bold;text-align:center;cursor:pointer;margin-top:12px;text-decoration:none}.download{background:#15352f;color:white}
 .primary{background:#f0b323;color:#241b00}
 .secondary{background:#e8f0eb;color:#15352f}
 .whatsapp{background:#168c4b;color:white}
@@ -75,6 +75,8 @@ footer{text-align:center;padding:8px 18px 30px;color:#62736b;font-size:13px;line
   <p class="muted">Scan this QR code using PhonePe or another UPI app. The receiver and total amount are included in the QR code.</p>
   <div class="qr-amount" id="qrAmount">₹399</div>
   <div class="qr-wrap"><div id="qrcode"><span class="muted">Generating QR code…</span></div></div>
+  <button class="btn download" id="downloadQr" type="button">DOWNLOAD QR PAYMENT CARD</button>
+  <p class="muted" style="text-align:center">Save the payment card image to your phone gallery and show it whenever you need to pay.</p>
   <p class="muted upi">Pay to: <b>Suman Singha Mahapatra</b><br>UPI ID: <b id="upiDisplay"></b></p>
   <button class="btn secondary" id="copyUpi" type="button">COPY UPI ID</button>
   <p class="muted" id="copyStatus" role="status" aria-live="polite"></p>
@@ -198,6 +200,92 @@ $("copyUpi").addEventListener("click",async()=>{
   }
   $("copyStatus").textContent = copied ? "UPI ID copied." : "Copy the UPI ID shown above manually.";
 });
+
+$("downloadQr").addEventListener("click",()=>{
+  const qrCanvas=$("qrcode").querySelector("canvas");
+  const qrImage=$("qrcode").querySelector("img");
+  if(!qrCanvas && !qrImage){
+    alert("The QR code is not ready yet. Please wait a moment and try again.");
+    return;
+  }
+
+  const imageCanvas=document.createElement("canvas");
+  const ctx=imageCanvas.getContext("2d");
+  const width=900, height=1120;
+  imageCanvas.width=width;
+  imageCanvas.height=height;
+
+  // Build a clean, shareable payment card image for the phone gallery.
+  ctx.fillStyle="#f1f6f3";
+  ctx.fillRect(0,0,width,height);
+  ctx.fillStyle="#15352f";
+  ctx.fillRect(0,0,width,220);
+
+  ctx.textAlign="center";
+  ctx.fillStyle="#c8ded4";
+  ctx.font="bold 26px Arial";
+  ctx.fillText("FAMILY PICNIC 2026",width/2,65);
+  ctx.fillStyle="#ffffff";
+  ctx.font="bold 48px Arial";
+  ctx.fillText("Scan to Pay",width/2,130);
+  ctx.font="26px Arial";
+  ctx.fillText("28 December 2026 · Susunia, Bankura",width/2,178);
+
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(65,255,770,790,28);
+  ctx.fill();
+
+  ctx.fillStyle="#15352f";
+  ctx.font="bold 34px Arial";
+  ctx.fillText("PICNIC CONTRIBUTION",width/2,320);
+  ctx.font="bold 62px Arial";
+  ctx.fillText("₹"+(count*RATE),width/2,405);
+
+  const qrSize=470;
+  const qrX=(width-qrSize)/2;
+  const qrY=445;
+  if(qrCanvas){
+    ctx.drawImage(qrCanvas,qrX,qrY,qrSize,qrSize);
+  }else{
+    const source=new Image();
+    source.onload=()=>{
+      ctx.drawImage(source,qrX,qrY,qrSize,qrSize);
+      finishCard();
+    };
+    source.src=qrImage.src;
+    return;
+  }
+
+  finishCard();
+
+  function finishCard(){
+    ctx.fillStyle="#15352f";
+    ctx.font="bold 28px Arial";
+    ctx.fillText("Pay to: "+PAYEE,width/2,965);
+    ctx.font="22px Arial";
+    ctx.fillText("UPI ID: "+UPI_ID,width/2,1005);
+    ctx.fillStyle="#62736b";
+    ctx.font="20px Arial";
+    ctx.fillText("Verify receiver name and amount before paying.",width/2,1080);
+
+    imageCanvas.toBlob(blob=>{
+      if(!blob){
+        alert("Could not create the image. Please try again.");
+        return;
+      }
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=url;
+      link.download="Family-Picnic-2026-Payment-QR.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+    },"image/png");
+  }
+});
+
 $("whatsappBtn").addEventListener("click",()=>{
   $("error").textContent="";
   const names=getNames();
