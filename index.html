@@ -39,6 +39,7 @@ hr{border:0;border-top:1px solid #e1e9e4;margin:24px 0}
 footer{text-align:center;padding:8px 18px 30px;color:#62736b;font-size:13px;line-height:1.7}
 .upi{text-align:center;word-break:break-all}
 @media(max-width:420px){.card{padding:20px}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -70,6 +71,8 @@ footer{text-align:center;padding:8px 18px 30px;color:#62736b;font-size:13px;line
     <span class="muted" style="color:#d5e7df">₹399 per person · The QR code below updates with the number of people.</span>
   </div>
 
+  <p class="muted" id="paymentHint">Enter every person’s name and a valid 10-digit mobile number to reveal the payment QR and options.</p>
+  <section id="paymentOptions" hidden>
   <hr>
   <h2>2. Scan to pay</h2>
   <p class="muted">Scan this QR code using PhonePe or another UPI app. The receiver and total amount are included in the QR code.</p>
@@ -84,6 +87,8 @@ footer{text-align:center;padding:8px 18px 30px;color:#62736b;font-size:13px;line
     <b>Before confirming payment:</b> Check that the receiver is Suman Singha Mahapatra and the amount matches the total shown here. The QR contains the amount; do not edit it unless the organisers have asked you to.
   </div>
   <p class="muted">If you are viewing this website on the same phone you want to pay with, show the QR on another screen or use the copied UPI ID through the app's manual UPI payment option.</p>
+
+  </section>
 
   <hr>
   <h2>3. Send payment confirmation</h2>
@@ -135,11 +140,27 @@ function renderNames(){
     box.append(label,input);
   }
 }
+function detailsAreValid(){
+  const names = getNames();
+  const mobile = $("mobile").value.trim();
+  return !!names && /^[6-9]\\d{9}$/.test(mobile);
+}
 function updateQr(){
   const amount = (count * RATE).toFixed(2);
   $("total").textContent = "₹" + (count * RATE);
-  $("qrAmount").textContent = "₹" + (count * RATE);
 
+  const ready = detailsAreValid();
+  $("paymentOptions").hidden = !ready;
+  $("paymentHint").hidden = ready;
+
+  const holder = $("qrcode");
+  if(!ready){
+    holder.replaceChildren();
+    $("copyStatus").textContent = "";
+    return;
+  }
+
+  $("qrAmount").textContent = "₹" + (count * RATE);
   const params = new URLSearchParams({
     pa: UPI_ID,
     pn: PAYEE,
@@ -148,7 +169,6 @@ function updateQr(){
     tn: "Family Picnic 2026"
   });
   const upiUri = "upi://pay?" + params.toString();
-  const holder = $("qrcode");
   holder.replaceChildren();
 
   if(typeof QRCode === "undefined"){
@@ -165,7 +185,7 @@ function updateQr(){
     colorLight: "#ffffff",
     correctLevel: QRCode.CorrectLevel.M
   });
-  $("qrcode").setAttribute("aria-label","UPI payment QR code for ₹"+(count*RATE));
+  holder.setAttribute("aria-label","UPI payment QR code for ₹"+(count*RATE));
 }
 function changeHeads(delta){
   count = Math.max(1,Math.min(MAX_HEADS,count+delta));
@@ -175,6 +195,8 @@ function changeHeads(delta){
 }
 $("minus").addEventListener("click",()=>changeHeads(-1));
 $("plus").addEventListener("click",()=>changeHeads(1));
+$("names").addEventListener("input",updateQr);
+$("mobile").addEventListener("input",updateQr);
 
 function getNames(){
   const values = Array.from($("names").querySelectorAll("input")).map(x=>x.value.trim().replace(/\s+/g," "));
@@ -311,4 +333,4 @@ renderNames();
 updateQr();
 </script>
 </body>
-</html>
+</html>1
